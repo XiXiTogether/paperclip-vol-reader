@@ -39,18 +39,24 @@ aside{top:var(--top);height:calc(100vh - var(--top));height:calc(100dvh - var(--
 .sections a[aria-current=page],.sections a:hover{color:#91efd0}
 .sections a[aria-current=page]:after{content:'';position:absolute;bottom:0;inset-inline:0;height:3px;background:#91efd0}
 .sections span{font:12px Consolas,monospace;background:#ffffff12;border-radius:5px;padding:3px 6px}
-#gallery{display:none;border:0;position:fixed;top:var(--top);left:0;width:100%;height:calc(100vh - var(--top));height:calc(100dvh - var(--top));background:#121416}
-.inGallery #gallery{display:block}.inGallery aside,.inGallery main{display:none}.inGallery{overflow:hidden;background:#121416}
+#gallery,#motion{display:none;border:0;position:fixed;top:var(--top);left:0;width:100%;height:calc(100vh - var(--top));height:calc(100dvh - var(--top));background:#121416}
+.inGallery #gallery:not([hidden]),.inGallery #motion:not([hidden]){display:block}.inGallery aside,.inGallery main{display:none}.inGallery{overflow:hidden;background:#121416}
 @media(max-width:810px){aside{height:auto;top:auto}#switcher{justify-content:space-between}#switcher small{display:none}:root{--top:50px}#switcher strong{font-size:15px}.sections a{font-size:14px;gap:5px}}
 @media(max-width:460px){#switcher{gap:12px;padding:0 14px}#switcher strong{gap:5px}#switcher .sections{gap:18px}#switcher svg{width:19px}.sections span{font-size:11px;padding:2px 4px}}
 @media(max-width:324px){.sections span{display:none}}
 @media print{#switcher,#gallery{display:none!important}body{padding:0}}
-</style>
+#related{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}#related:empty{display:none}
+#related a{text-decoration:none;border:1px solid #cdd7cf;color:#205b4a;border-radius:5px;padding:5px 10px;background:#eef5ee;font-size:13px}
+#body p.moment{box-shadow:-3px 0 #4b987e;padding-left:12px;background:#ebf3e9}
+@media(max-width:620px){.sections span{display:none}#switcher{gap:10px}#switcher .sections{gap:16px}}
+@media(max-width:340px){#switcher strong svg{display:none}#switcher .sections{gap:10px}}
+@media print{#motion,#related{display:none!important}}</style>
 <body>
 <div id="switcher" role="navigation" aria-label="资料库">
 <strong><svg width="22" height="26" viewBox="0 0 24 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M19 12 10 21a5.2 5.2 0 0 1-7.3-7.4L13 3.3a4 4 0 0 1 5.7 5.6L9 18.5a2.35 2.35 0 0 1-3.3-3.3L14 7"/></svg>回形针 <small>VOL. 001—177</small></strong>
-<div class="sections"><a href="#001" id="readerLink" aria-current="page">文稿 <span>177</span></a><a href="#backgrounds" id="bgLink">背景库 <span>70</span></a></div>
+<div class="sections"><a href="#001" id="readerLink" aria-current="page">文稿 <span>177</span></a><a href="#backgrounds" id="bgLink">背景库 <span>70</span></a><a href="#motion" id="motionLink">动效库 <span>48</span></a></div>
 </div>
+<iframe id="motion" title="回形针动效与特效库" hidden></iframe>
 <iframe id="gallery" title="回形针背景库" hidden></iframe>
 
 <aside><header><div class="brand"><span>回形针 <i>／</i> Vol 文稿</span><button id="menu">目录 ▾</button></div>
@@ -63,6 +69,7 @@ aside{top:var(--top);height:calc(100vh - var(--top));height:calc(100dvh - var(--
 <div class="kicker" id="vol"></div><h1 id="title"></h1><div class="meta" id="meta"></div>
 
 <div id="tip" class="hint" hidden>段首时间为原片中的大致位置。</div>
+<div id="related"></div>
 <article id="body"></article>
 <footer>本地视频音轨自动转写，按原片文件名排序。部分词句经画面字幕核对，人名、术语、数字和对白仍可能有误。文稿仅用于对照原片。</footer>
 </div>
@@ -71,6 +78,7 @@ aside{top:var(--top);height:calc(100vh - var(--top));height:calc(100dvh - var(--
 <script>
 'use strict';
 const $=id=>document.getElementById(id),data=JSON.parse($('volumes').textContent)
+const motionIndex={"72":[["A01","实体对齐变线稿"],["D06","并排读数再放大倍数"]],"60":[["A02","模型对位切入实拍"]],"26":[["A03","从多屏推入一格"]],"78":[["A04","推入圆形章节图标"],["B04","切开球体露出内部"],["E05","查表带入算式再报总数"]],"102":[["A05","草图过渡到俯拍地图"],["C04","压暗实景叠加测量线"]],"114":[["A06","全屏画面缩回场景里的屏幕"]],"124":[["B01","同轴合拢再分层拆开"],["B02","局部剖开后压暗外壳"]],"36":[["B03","从轮廓到线框再上色"]],"89":[["B05","转子加速与运动模糊"]],"167":[["B06","外壳退场留下发光内芯"],["H04","粒子拖尾从混合到分层"]],"1":[["C01","实拍描边与引线"]],"64":[["C02","圆窗放大多个细节"]],"174":[["C03","实拍褪色弹出放大镜"]],"116":[["C05","沿实物纹理逐行描线"]],"131":[["C06","白描人物叠上实拍"]],"43":[["D01","双栏交替滚动换图"]],"171":[["D02","双视角同色定位"],["E02","液位与读数同步上升"]],"143":[["D03","示意轨迹与实景并排"],["D04","三栏展开后放大一栏"]],"11":[["D05","按颜色逐个贴名"]],"38":[["E01","双色折线同步展开"]],"97":[["E03","从环图扇区拆出下一级"]],"115":[["E04","等高底柱逐列填色"]],"161":[["E06","把公式标回受力图"]],"34":[["F01","单件缩小接入管网"]],"177":[["F02","地图亮点随年份累积"],["F03","从地图选区转成散点图"]],"162":[["F04","翻到原文再划亮一句"],["F05","年表展开名单再盖章"]],"85":[["F06","沿流程图切换工序小窗"]],"28":[["G01","光束穿层分色"]],"136":[["G02","弧光明灭显出熔滴"]],"168":[["G03","同景切换夜视绿"],["G04","光线穿片变成粒子"]],"158":[["G05","穿过风雪拉远镜头"]],"70":[["G06","微距拉远与焦点转移"]],"126":[["H01","双色流线绕过截面"]],"146":[["H02","雾气升起露出颗粒"]],"155":[["H03","液滴分裂钻进缝隙"]],"92":[["H05","让痕迹跟着接触点延伸"]],"104":[["H06","透明外壳里追踪流向"]]}
 const num=n=>String(n).padStart(3,'0'),vol=d=>'Vol.'+num(d.n)
 const stamp=s=>[Math.floor(s/60),Math.floor(s%60)].map(x=>String(x).padStart(2,'0')).join(':')
 const content=d=>d.rows.map(r=>r[1]).join('\n\n')
@@ -112,6 +120,10 @@ function render(){
  $('prev').onclick=()=>jump(visible[k-1]);$('next').onclick=()=>jump(visible[k+1])
  const d=data[selected];$('title').replaceChildren();highlight($('title'),d.title);$('vol').textContent=vol(d)
  $('meta').textContent='原片 '+stamp(d.duration)+'　／　'+content(d).replace(/\s/g,'').length.toLocaleString('zh-CN')+' 字符　／　口播转写'
+ $('related').replaceChildren()
+ for(const [id,name] of motionIndex[d.n]||[]){
+  const a=document.createElement('a');a.href='#motion-'+id;a.textContent='▷ 动效 '+id+' · '+name;$('related').append(a)
+ }
  $('body').replaceChildren(); $('tip').hidden=!timed;$('time').textContent=timed?'隐藏时间':'显示时间'
  for(const [t,s]of d.rows){
   const p=document.createElement('p')
@@ -139,16 +151,36 @@ function syncReader(){
   history.replaceState(null,'',readerURL())
 }
 function route(){
- const want=location.hash==='#backgrounds',prev=document.body.classList.contains('inGallery')
+ const fx=/^#motion(?:-[A-H]0[1-6])?$/.test(location.hash)
+ const bg=location.hash==='#backgrounds',want=bg||fx,prev=document.body.classList.contains('inGallery')
  if(want&&!prev)readingY=window.scrollY
  document.body.classList.toggle('inGallery',want)
  $('readerLink').setAttribute('aria-current',want?'false':'page')
- $('bgLink').setAttribute('aria-current',want?'page':'false')
- $('gallery').hidden=!want
- document.title=want?'回形针 · 背景库':'回形针 · Vol 口播文稿'
- if(want){
+ $('bgLink').setAttribute('aria-current',bg?'page':'false')
+ $('motionLink').setAttribute('aria-current',fx?'page':'false')
+ $('gallery').hidden=!bg
+ $('motion').hidden=!fx
+ document.title=fx?'回形针 · 动效与特效库':bg?'回形针 · 背景库':'回形针 · Vol 口播文稿'
+ if(fx){
+  if(!$('motion').hasAttribute('src'))$('motion').src='motion.html'
+  return
+ }
+ if(bg){
   if(!$('gallery').hasAttribute('src'))$('gallery').src='backgrounds.html'
   return
+ }
+ const moment=/^#(\d{3})-t(\d+)$/.exec(location.hash)
+ if(moment){
+  const i=data.findIndex(d=>d.n===Number(moment[1]))
+  if(i>=0){
+   $('q').value='';selected=i;timed=true;update()
+   if(matchMedia('(max-width:810px)').matches)$('list').hidden=true
+   const rows=data[i].rows
+   let pos=0
+   while(pos+1<rows.length && rows[pos+1][0]<=Number(moment[2]))pos++
+   const p=$('body').children[pos];p.classList.add('moment')
+   p.scrollIntoView({block:'center'});return
+  }
  }
  const to=data.findIndex(x=>x.n===Number(location.hash.slice(1)))
  if(to>=0&&(to!==selected||!visible.includes(selected))){
