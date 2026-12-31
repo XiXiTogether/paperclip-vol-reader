@@ -27,8 +27,32 @@ footer{border-top:1px solid #daded5;padding:20px 0;font-size:12px;line-height:1.
 #empty{padding:30px 0}#menu{display:none}
 @media(max-width:810px){body{display:block}aside{position:static;width:100%;height:auto}header{padding:16px 20px 12px}.brand{font-size:17px;margin:0 0 10px;display:flex;justify-content:space-between}#menu{display:inline;font-size:13px;font-weight:400}#list{max-height:26vh}main{padding:18px 22px 48px}article{font-size:18px}.bar{gap:5px}nav{gap:6px}.sm{font-size:12px;padding:6px 8px}}
 @media print{aside,nav,#clip,.tc,footer,.hint{display:none!important}body,main{display:block;padding:0;background:#fff}article{font-size:12pt}}
+
+:root{--top:56px}
+body{padding-top:var(--top)}
+aside{top:var(--top);height:calc(100vh - var(--top));height:calc(100dvh - var(--top))}
+#switcher{position:fixed;top:0;left:0;right:0;height:var(--top);z-index:15;background:#172321;color:#f3f7f3;border-bottom:1px solid #32403f;display:flex;align-items:center;gap:clamp(22px,4.5vw,80px);padding:0 clamp(18px,3.5vw,70px)}
+#switcher strong{display:flex;align-items:center;gap:10px;font-size:17px;letter-spacing:.04em}
+#switcher svg{color:#8ae7c8}#switcher small{font:12px Consolas,monospace;color:#9caeaa;letter-spacing:.08em}
+#switcher .sections{height:100%;display:flex;gap:clamp(22px,2.6vw,45px)}
+.sections a{display:flex;align-items:center;gap:8px;position:relative;text-decoration:none;color:#c3cdca;font-size:15px;outline-offset:-3px}
+.sections a[aria-current=page],.sections a:hover{color:#91efd0}
+.sections a[aria-current=page]:after{content:'';position:absolute;bottom:0;inset-inline:0;height:3px;background:#91efd0}
+.sections span{font:12px Consolas,monospace;background:#ffffff12;border-radius:5px;padding:3px 6px}
+#gallery{display:none;border:0;position:fixed;top:var(--top);left:0;width:100%;height:calc(100vh - var(--top));height:calc(100dvh - var(--top));background:#121416}
+.inGallery #gallery{display:block}.inGallery aside,.inGallery main{display:none}.inGallery{overflow:hidden;background:#121416}
+@media(max-width:810px){aside{height:auto;top:auto}#switcher{justify-content:space-between}#switcher small{display:none}:root{--top:50px}#switcher strong{font-size:15px}.sections a{font-size:14px;gap:5px}}
+@media(max-width:460px){#switcher{gap:12px;padding:0 14px}#switcher strong{gap:5px}#switcher .sections{gap:18px}#switcher svg{width:19px}.sections span{font-size:11px;padding:2px 4px}}
+@media(max-width:324px){.sections span{display:none}}
+@media print{#switcher,#gallery{display:none!important}body{padding:0}}
 </style>
 <body>
+<div id="switcher" role="navigation" aria-label="资料库">
+<strong><svg width="22" height="26" viewBox="0 0 24 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M19 12 10 21a5.2 5.2 0 0 1-7.3-7.4L13 3.3a4 4 0 0 1 5.7 5.6L9 18.5a2.35 2.35 0 0 1-3.3-3.3L14 7"/></svg>回形针 <small>VOL. 001—177</small></strong>
+<div class="sections"><a href="#001" id="readerLink" aria-current="page">文稿 <span>177</span></a><a href="#backgrounds" id="bgLink">背景库 <span>70</span></a></div>
+</div>
+<iframe id="gallery" title="回形针背景库" hidden></iframe>
+
 <aside><header><div class="brand"><span>回形针 <i>／</i> Vol 文稿</span><button id="menu">目录 ▾</button></div>
 <div class="search"><input id="q" type="search" placeholder="搜期号、标题或全文" aria-label="全文搜索"><button id="reset" title="清空检索">×</button></div><div id="count"></div></header><div id="list"></div></aside>
 <main>
@@ -60,6 +84,7 @@ function highlight(node,str){
 function jump(i){
  if(i==null||i<0||i>=data.length)return
  selected=i
+ $('readerLink').setAttribute('href','#'+num(data[i].n))
  try{history.replaceState(null,'','#'+num(data[i].n))}catch{}
  render();window.scrollTo(0,0)
  if(matchMedia('(max-width:810px)').matches)$('list').hidden=true
@@ -105,5 +130,37 @@ $('copy').onclick=async()=>{
  $('copy').textContent=ok?'已复制':'请手动复制';clearTimeout(copyTask);copyTask=setTimeout(()=>$('copy').textContent='复制正文',1700)
 }
 update()
+
+let readingY=0;
+function readerURL(){return '#'+num(data[selected].n)}
+function syncReader(){
+ $('readerLink').setAttribute('href',readerURL())
+ if(!document.body.classList.contains('inGallery') && location.hash!=='#backgrounds' && location.hash!==readerURL())
+  history.replaceState(null,'',readerURL())
+}
+function route(){
+ const want=location.hash==='#backgrounds',prev=document.body.classList.contains('inGallery')
+ if(want&&!prev)readingY=window.scrollY
+ document.body.classList.toggle('inGallery',want)
+ $('readerLink').setAttribute('aria-current',want?'false':'page')
+ $('bgLink').setAttribute('aria-current',want?'page':'false')
+ $('gallery').hidden=!want
+ document.title=want?'回形针 · 背景库':'回形针 · Vol 口播文稿'
+ if(want){
+  if(!$('gallery').hasAttribute('src'))$('gallery').src='backgrounds.html'
+  return
+ }
+ const to=data.findIndex(x=>x.n===Number(location.hash.slice(1)))
+ if(to>=0&&(to!==selected||!visible.includes(selected))){
+  $('q').value='';selected=to;update();window.scrollTo(0,0)
+  if(matchMedia('(max-width:810px)').matches)$('list').hidden=true
+ }else if(prev)window.scrollTo(0,readingY)
+}
+window.addEventListener('hashchange',route)
+$('q').addEventListener('input',syncReader)
+$('reset').addEventListener('click',syncReader)
+$('readerLink').setAttribute('href',readerURL())
+route()
+
 </script>
 </body></html>
