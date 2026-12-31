@@ -84,7 +84,6 @@ function highlight(node,str){
 function jump(i){
  if(i==null||i<0||i>=data.length)return
  selected=i
- $('readerLink').setAttribute('href','#'+num(data[i].n))
  try{history.replaceState(null,'','#'+num(data[i].n))}catch{}
  render();window.scrollTo(0,0)
  if(matchMedia('(max-width:810px)').matches)$('list').hidden=true
@@ -99,6 +98,7 @@ function update(){
  $('list').hidden=false;render()
 }
 function render(){
+ $('readerLink').setAttribute('href',readerURL())
  $('count').textContent=query?'找到 '+visible.length+' 期 · 共 '+data.length+' 期':'共 '+data.length+' 期 · 按 Vol 文件夹排序'
  $('list').replaceChildren()
  for(const i of visible){
