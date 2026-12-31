@@ -39,8 +39,8 @@ aside{top:var(--top);height:calc(100vh - var(--top));height:calc(100dvh - var(--
 .sections a[aria-current=page],.sections a:hover{color:#91efd0}
 .sections a[aria-current=page]:after{content:'';position:absolute;bottom:0;inset-inline:0;height:3px;background:#91efd0}
 .sections span{font:12px Consolas,monospace;background:#ffffff12;border-radius:5px;padding:3px 6px}
-#gallery,#motion{display:none;border:0;position:fixed;top:var(--top);left:0;width:100%;height:calc(100vh - var(--top));height:calc(100dvh - var(--top));background:#121416}
-.inGallery #gallery:not([hidden]),.inGallery #motion:not([hidden]){display:block}.inGallery aside,.inGallery main{display:none}.inGallery{overflow:hidden;background:#121416}
+#gallery,#motion,#fonts{display:none;border:0;position:fixed;top:var(--top);left:0;width:100%;height:calc(100vh - var(--top));height:calc(100dvh - var(--top));background:#121416}
+.inGallery #gallery:not([hidden]),.inGallery #motion:not([hidden]),.inGallery #fonts:not([hidden]){display:block}.inGallery aside,.inGallery main{display:none}.inGallery{overflow:hidden;background:#121416}
 @media(max-width:810px){aside{height:auto;top:auto}#switcher{justify-content:space-between}#switcher small{display:none}:root{--top:50px}#switcher strong{font-size:15px}.sections a{font-size:14px;gap:5px}}
 @media(max-width:460px){#switcher{gap:12px;padding:0 14px}#switcher strong{gap:5px}#switcher .sections{gap:18px}#switcher svg{width:19px}.sections span{font-size:11px;padding:2px 4px}}
 @media(max-width:324px){.sections span{display:none}}
@@ -54,9 +54,9 @@ aside{top:var(--top);height:calc(100vh - var(--top));height:calc(100dvh - var(--
 <body>
 <div id="switcher" role="navigation" aria-label="资料库">
 <strong><svg width="22" height="26" viewBox="0 0 24 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M19 12 10 21a5.2 5.2 0 0 1-7.3-7.4L13 3.3a4 4 0 0 1 5.7 5.6L9 18.5a2.35 2.35 0 0 1-3.3-3.3L14 7"/></svg>回形针 <small>VOL. 001—177</small></strong>
-<div class="sections"><a href="#001" id="readerLink" aria-current="page">文稿 <span>177</span></a><a href="#backgrounds" id="bgLink">背景库 <span>70</span></a><a href="#motion" id="motionLink">动效库 <span>48</span></a></div>
+<div class="sections"><a href="#001" id="readerLink" aria-current="page">文稿 <span>177</span></a><a href="#backgrounds" id="bgLink">背景库 <span>70</span></a><a href="#motion" id="motionLink">动效库 <span>48</span></a><a href="#fonts" id="fontsLink">字体 <span>31</span></a></div>
 </div>
-<iframe id="motion" title="回形针动效与特效库" hidden></iframe>
+<iframe id="motion" title="回形针动效与特效库" hidden></iframe><iframe id="fonts" title="回形针字体证据与替代字库" hidden></iframe>
 <iframe id="gallery" title="回形针背景库" hidden></iframe>
 
 <aside><header><div class="brand"><span>回形针 <i>／</i> Vol 文稿</span><button id="menu">目录 ▾</button></div>
@@ -152,19 +152,23 @@ function syncReader(){
 }
 function route(){
  const fx=/^#motion(?:-[A-H]0[1-6])?$/.test(location.hash)
- const bg=location.hash==='#backgrounds',want=bg||fx,prev=document.body.classList.contains('inGallery')
+ const fonts=location.hash==='#fonts'
+ const bg=location.hash==='#backgrounds',want=bg||fx||fonts,prev=document.body.classList.contains('inGallery')
  if(want&&!prev)readingY=window.scrollY
  document.body.classList.toggle('inGallery',want)
  $('readerLink').setAttribute('aria-current',want?'false':'page')
  $('bgLink').setAttribute('aria-current',bg?'page':'false')
  $('motionLink').setAttribute('aria-current',fx?'page':'false')
+ $('fontsLink').setAttribute('aria-current',fonts?'page':'false')
+ $('fonts').hidden=!fonts
  $('gallery').hidden=!bg
  $('motion').hidden=!fx
- document.title=fx?'回形针 · 动效与特效库':bg?'回形针 · 背景库':'回形针 · Vol 口播文稿'
+ document.title=fx?'回形针 · 动效与特效库':fonts?'回形针 · 字体证据与替代字库':bg?'回形针 · 背景库':'回形针 · Vol 口播文稿'
  if(fx){
   if(!$('motion').hasAttribute('src'))$('motion').src='motion.html'
   return
  }
+ if(fonts){if(!$('fonts').hasAttribute('src'))$('fonts').src='fonts.html'}
  if(bg){
   if(!$('gallery').hasAttribute('src'))$('gallery').src='backgrounds.html'
   return
